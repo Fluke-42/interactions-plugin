@@ -1,141 +1,141 @@
- async function getGif(ctx: CommandContext, reaction: string) {
-    const res = await ctx.fetch(`https://api.otakugifs.xyz/gif?reaction=${reaction}&format=gif`);
-    return (await res.json()) as { url: string };
-  } 
-  
-  async function sendInteraction(
-    ctx: CommandContext,
-    reaction: string,
-    action: string,
-    sender: UserRef,
-    target: UserRef,
-  ) {
-    const gif = await getGif(ctx, reaction);
-    await ctx.replyImage(gif.url, `${sender} ${action} ${target}`);
-    ctx.metrics.increment("interactions", 1, {
-      type: reaction,
-      isSelf: String(target === ctx.self),
-      isGroup: String(ctx.isGroup)
-    });
+async function getGif(ctx: CommandContext, reaction: string) {
+  const res = await ctx.fetch(`https://api.otakugifs.xyz/gif?reaction=${reaction}&format=gif`);
+  return (await res.json()) as { url: string };
+} 
+
+async function sendInteraction(
+  ctx: CommandContext,
+  reaction: string,
+  action: string,
+  sender: UserRef,
+  target: UserRef,
+) {
+  const gif = await getGif(ctx, reaction);
+  await ctx.replyImage(gif.url, `${sender} ${action} ${target}`);
+  ctx.metrics.increment("interactions", 1, {
+    type: reaction,
+    isSelf: String(target === ctx.self),
+    isGroup: String(ctx.isGroup)
+  });
+}
+
+async function printBaseError(ctx: CommandContext) {
+  await ctx.replyPrivately(`Usage: ${ctx.command} [user]`)
+}
+
+async function getTarget(ctx: CommandContext) {
+  if (ctx.rest.includes(EVERYONE)) {
+    await ctx.replyPrivately(`This command can not be used with the All ping alias`)
+    return undefined;
   }
 
-  async function printBaseError(ctx: CommandContext) {
-    await ctx.replyPrivately(`Usage: ${ctx.command} [user]`)
-  }
+  const target = ctx.args[0];
+  if (!target) {
+    await printBaseError(ctx);
+    return undefined;
+  } else return target;
+}
 
-  async function getTarget(ctx: CommandContext) {
-    if (ctx.rest.includes(EVERYONE)) {
-      await ctx.replyPrivately(`This command can not be used with the All ping alias`)
-      return undefined;
-    }
-
-    const target = ctx.args[0];
-    if (!target) {
-      await printBaseError(ctx);
-      return undefined;
-    } else return target;
-  }
-  
-  export default {
-    commands: {
-      kiss: {
-        description: "kiss someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "kiss", "kisses", ctx.sender, target);
-        },
+export default {
+  commands: {
+    kiss: {
+      description: "kiss someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "kiss", "kisses", ctx.sender, target);
       },
-      hug: {
-        description: "hug someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "hug", "hugs", ctx.sender, target);
-        }
-      },
-      cuddle: {
-        description: "cuddle with someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "cuddle", "cuddles with", ctx.sender, target);
-        }
-      },
-      pat: {
-        description: "pat someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "pat", "pats", ctx.sender, target);
-        }
-      },
-      peek: {
-        description: "peek someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "peek", "peeks at", ctx.sender, target);
-        }
-      },
-      poke: {
-        description: "poke someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "poke", "pokes", ctx.sender, target);
-        }
-      },
-      nyah: {
-        description: "nyah at someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "nyah", "nyahs at", ctx.sender, target);
-        }
-      },
-      bite: {
-        description: "bite someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "bite", "bites", ctx.sender, target);
-        }
-      },
-      nom: {
-        description: "nom on someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "nom", "noms on", ctx.sender, target);
-        }
-      },
-      nosebleed: {
-        description: "show getting a nosebleed from someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "nosebleed", "gets a nosebleed from", ctx.sender, target);
-        }
-      },
-      lick: {
-        description: "lick someone",
-        usage: "[user]",
-        async run(ctx: CommandContext) {
-          const target = await getTarget(ctx);
-          if (!target) return;
-          await sendInteraction(ctx, "lick", "licks", ctx.sender, target);
-        }
+    },
+    hug: {
+      description: "hug someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "hug", "hugs", ctx.sender, target);
       }
     },
-  } satisfies Plugin;
+    cuddle: {
+      description: "cuddle with someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "cuddle", "cuddles with", ctx.sender, target);
+      }
+    },
+    pat: {
+      description: "pat someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "pat", "pats", ctx.sender, target);
+      }
+    },
+    peek: {
+      description: "peek someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "peek", "peeks at", ctx.sender, target);
+      }
+    },
+    poke: {
+      description: "poke someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "poke", "pokes", ctx.sender, target);
+      }
+    },
+    nyah: {
+      description: "nyah at someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "nyah", "nyahs at", ctx.sender, target);
+      }
+    },
+    bite: {
+      description: "bite someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "bite", "bites", ctx.sender, target);
+      }
+    },
+    nom: {
+      description: "nom on someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "nom", "noms on", ctx.sender, target);
+      }
+    },
+    nosebleed: {
+      description: "show getting a nosebleed from someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "nosebleed", "gets a nosebleed from", ctx.sender, target);
+      }
+    },
+    lick: {
+      description: "lick someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendInteraction(ctx, "lick", "licks", ctx.sender, target);
+      }
+    }
+  },
+} satisfies Plugin;
