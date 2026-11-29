@@ -11,7 +11,7 @@ async function sendTargetedInteraction(
   target: UserRef,
 ) {
   const gif = await getGif(ctx, reaction);
-  await ctx.replyImage(gif.url, `${sender} ${action} ${target}`);
+  await ctx.replyImage(gif.url, `${sender} ${action} ${target === sender ? "themself" : target}`);
   await recordInteraction(ctx, reaction, target === ctx.self);
 }
 
