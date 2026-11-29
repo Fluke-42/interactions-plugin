@@ -3,7 +3,7 @@ async function getGif(ctx: CommandContext, reaction: string) {
   return (await res.json()) as { url: string };
 } 
 
-async function sendInteraction(
+async function sendTargetedInteraction(
   ctx: CommandContext,
   reaction: string,
   action: string,
@@ -15,6 +15,21 @@ async function sendInteraction(
   ctx.metrics.increment("interactions", 1, {
     type: reaction,
     isSelf: String(target === ctx.self),
+    isGroup: String(ctx.isGroup)
+  });
+}
+
+async function sendSoloInteraction(
+  ctx: CommandContext,
+  reaction: string,
+  action: string,
+  sender: UserRef
+) {
+  const gif = await getGif(ctx, reaction);
+  await ctx.replyImage(gif.url, `${sender} ${action}`);
+  ctx.metrics.increment("interactions", 1, {
+    type: reaction,
+    isSelf: "false",
     isGroup: String(ctx.isGroup)
   });
 }
@@ -44,7 +59,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "kiss", "kisses", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "kiss", "kisses", ctx.sender, target);
       },
     },
     hug: {
@@ -53,7 +68,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "hug", "hugs", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "hug", "hugs", ctx.sender, target);
       }
     },
     cuddle: {
@@ -62,7 +77,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "cuddle", "cuddles with", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "cuddle", "cuddles with", ctx.sender, target);
       }
     },
     pat: {
@@ -71,7 +86,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "pat", "pats", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "pat", "pats", ctx.sender, target);
       }
     },
     peek: {
@@ -80,7 +95,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "peek", "peeks at", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "peek", "peeks at", ctx.sender, target);
       }
     },
     poke: {
@@ -89,7 +104,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "poke", "pokes", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "poke", "pokes", ctx.sender, target);
       }
     },
     nyah: {
@@ -98,7 +113,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "nyah", "nyahs at", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "nyah", "nyahs at", ctx.sender, target);
       }
     },
     bite: {
@@ -107,7 +122,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "bite", "bites", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "bite", "bites", ctx.sender, target);
       }
     },
     nom: {
@@ -116,7 +131,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "nom", "noms on", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "nom", "noms on", ctx.sender, target);
       }
     },
     nosebleed: {
@@ -125,7 +140,7 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "nosebleed", "gets a nosebleed from", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "nosebleed", "gets a nosebleed from", ctx.sender, target);
       }
     },
     lick: {
@@ -134,7 +149,32 @@ export default {
       async run(ctx: CommandContext) {
         const target = await getTarget(ctx);
         if (!target) return;
-        await sendInteraction(ctx, "lick", "licks", ctx.sender, target);
+        await sendTargetedInteraction(ctx, "lick", "licks", ctx.sender, target);
+      }
+    },
+    slap: {
+      description: "slap someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendTargetedInteraction(ctx, "slap", "slaps", ctx.sender, target);
+      }
+    },
+    tickle: {
+      description: "tickle someone",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        const target = await getTarget(ctx);
+        if (!target) return;
+        await sendTargetedInteraction(ctx, "tickle", "tickles", ctx.sender, target);
+      }
+    },
+    evillaugh: {
+      description: "laugh evilly",
+      usage: "[user]",
+      async run(ctx: CommandContext) {
+        await sendSoloInteraction(ctx, "evillaugh", "laughs evilly", ctx.sender);
       }
     }
   },
