@@ -12,11 +12,7 @@ async function sendTargetedInteraction(
 ) {
   const gif = await getGif(ctx, reaction);
   await ctx.replyImage(gif.url, `${sender} ${action} ${target}`);
-  ctx.metrics.increment("interactions", 1, {
-    type: reaction,
-    isSelf: String(target === ctx.self),
-    isGroup: String(ctx.isGroup)
-  });
+  await recordInteraction(ctx, reaction, target === ctx.self);
 }
 
 async function sendSoloInteraction(
@@ -27,12 +23,16 @@ async function sendSoloInteraction(
 ) {
   const gif = await getGif(ctx, reaction);
   await ctx.replyImage(gif.url, `${sender} ${action}`);
-  ctx.metrics.increment("interactions", 1, {
-    type: reaction,
-    isSelf: "false",
-    isGroup: String(ctx.isGroup)
-  });
+  await recordInteraction(ctx, reaction, false);
 }
+
+async function recordInteraction(ctx: CommandContext, reaction: string, isSelf: boolean) {
+    const key = "count:" + reaction;
+    const count = ((await ctx.storage.get(key)) as number ?? 0) + 1;
+    await ctx.storage.set(key, count);
+    ctx.metrics.gauge("interactions", count, { type: reaction, isSelf: String(isSelf), isGroup: String(ctx.isGroup) });
+  }
+
 
 async function printBaseError(ctx: CommandContext) {
   await ctx.replyPrivately(`Usage: ${ctx.command} [user]`)
