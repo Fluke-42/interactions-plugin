@@ -136,10 +136,18 @@ export default {
     },
     nosebleed: {
       description: "show getting a nosebleed from someone",
-      usage: "[user]",
+      usage: "optional: [user]",
       async run(ctx: CommandContext) {
-        const target = await getTarget(ctx);
-        if (!target) return;
+        if (ctx.rest.includes(EVERYONE)) {
+          await ctx.replyPrivately(`This command can not be used with the All ping alias`)
+          return;
+        }
+
+        const target = ctx.args[0];
+        if (!target) {
+          await sendSoloInteraction(ctx, "nosebleed", "is bleeding from their nose", ctx.sender);
+          return
+        };
         await sendTargetedInteraction(ctx, "nosebleed", "gets a nosebleed from", ctx.sender, target);
       }
     },
