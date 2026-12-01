@@ -56,7 +56,7 @@ async function getTarget(ctx: CommandContext) {
 
 export default {
   commands: {
-    setCalypsoId: {
+    set_calypso_id: {
       description: "set Calypso's id to allow calypso to react to interactions",
       needsAdmin: true,
       async run(ctx: CommandContext) {
