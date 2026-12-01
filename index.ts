@@ -10,8 +10,11 @@ async function sendTargetedInteraction(
   sender: UserRef,
   target: UserRef,
 ) {
+  const calypsoId = await ctx.storage.get("calypso_id");
+  const prefix = calypsoId !== undefined ? "$ " : "";
+
   const gif = await getGif(ctx, reaction);
-  await ctx.replyImage(gif.url, `${sender} ${action} ${target === sender ? "themself" : target}`);
+  await ctx.replyImage(gif.url, `${prefix}${sender} ${action} ${target === sender ? "themself" : target}`);
   await recordInteraction(ctx, reaction, target === ctx.self);
 }
 
@@ -53,6 +56,15 @@ async function getTarget(ctx: CommandContext) {
 
 export default {
   commands: {
+    setCalypsoId: {
+      description: "set Calypso's id to allow calypso to react to interactions",
+      needsAdmin: true,
+      async run(ctx: CommandContext) {
+        const target:UserRef = await getTarget(ctx) as UserRef;
+        if (!target) return;
+        await ctx.storage.set("calypso_id", target as UserRef);
+      },
+    },
     kiss: {
       description: "kiss someone",
       usage: "[user]",
