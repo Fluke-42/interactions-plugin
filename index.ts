@@ -11,7 +11,10 @@ async function sendTargetedInteraction(
   target: UserRef,
 ) {
   const calypsoId = await ctx.storage.get("calypso_id");
-  const prefix = calypsoId !== undefined ? "$ " : "";
+  let prefix: string = "";
+  if (calypsoId !== undefined) {
+    prefix = calypsoId === target ? "$ " : "";
+  }
 
   const gif = await getGif(ctx, reaction);
   await ctx.replyImage(gif.url, `${prefix}${sender} ${action} ${target === sender ? "themself" : target}`);
