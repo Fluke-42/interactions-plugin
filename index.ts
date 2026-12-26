@@ -68,6 +68,19 @@ export default {
         await ctx.storage.set("calypso_id", target as UserRef);
       },
     },
+    repull_stats: {
+      description: "sends all stored stats to prometheus export",
+      needsAdmin: true,
+      async run(ctx: CommandContext) {
+        const prefix = "count:";
+        const keys = await ctx.storage.list(prefix);
+        for (const key of keys) {
+          const count = (await ctx.storage.get(key)) as number ?? 0;
+          ctx.metrics.gauge("interactions", count, { type: key.slice(prefix.length), isSelf: "unknown", isGroup: "unknown" });
+        }
+        await ctx.replyPrivately(`Sent ${keys.length} stored stats to the prometheus export`);
+      },
+    },
     kiss: {
       description: "kiss someone",
       usage: "[user]",
